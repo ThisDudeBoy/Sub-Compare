@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#6366f1" />
+
+    <title>Subscription Compare — Compare and manage your subscriptions</title>
+    <meta
+      name="description"
+      content="Compare, calculate and manage all your digital subscriptions. Track monthly and yearly costs, get alerts before renewals, and detect potential savings."
+    />
+    <meta
+      name="keywords"
+      content="subscription, compare, manager, streaming, netflix, spotify, expenses, budget"
+    />
+    <meta name="author" content="Subscription Compare" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Subscription Compare" />
+    <meta
+      property="og:description"
+      content="Track, compare and optimize your digital subscriptions in one elegant dashboard."
+    />
+    <meta property="og:image" content="./og-image.svg" />
+    <meta property="og:url" content="https://example.com/" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Subscription Compare" />
+    <meta
+      name="twitter:description"
+      content="Track, compare and optimize your digital subscriptions."
+    />
+    <meta name="twitter:image" content="./og-image.svg" />
+
+    <link rel="canonical" href="https://example.com/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      // Apply theme as early as possible to avoid FOUC.
+      (function () {
+        try {
+          var t = localStorage.getItem("sc:theme");
+          var prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches;
+          var dark = t === "dark" || (!t && prefersDark) || t === "system" && prefersDark;
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
