@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Bar,
   BarChart,
@@ -17,7 +18,7 @@ interface MonthlyBarChartProps {
   color?: string;
 }
 
-export function MonthlyBarChart({
+export function MonthlyBarChartBase({
   data,
   currency,
   locale,
@@ -54,3 +55,5 @@ const tooltipStyle = {
   color: "white",
   padding: "8px 10px",
 };
+
+export const MonthlyBarChart = memo(MonthlyBarChartBase);

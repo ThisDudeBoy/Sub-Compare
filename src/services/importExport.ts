@@ -1,4 +1,5 @@
 import type { ExportPayload, Settings, Subscription } from "@/types";
+import { validateSubscriptions } from "./validation";
 
 export const exportToJson = (
   subs: Subscription[],
@@ -31,21 +32,35 @@ export const downloadJson = (
   URL.revokeObjectURL(url);
 };
 
-export const parseImport = (
-  text: string
-): { subscriptions: Subscription[]; settings?: Settings } => {
+export interface ParsedImport {
+  subscriptions: Subscription[];
+  settings?: Settings;
+  errors: string[];
+}
+
+export const parseImport = (text: string): ParsedImport => {
   const data = JSON.parse(text);
 
-  // Backwards-compat: accept either an ExportPayload or a raw subscription
-  // array exported by hand.
+  let raw: unknown;
+  let settings: Settings | undefined;
+
   if (Array.isArray(data)) {
-    return { subscriptions: data as Subscription[] };
+    raw = data;
+  } else if (data && typeof data === "object" && Array.isArray(data.subscriptions)) {
+    raw = data.subscriptions;
+    settings = data.settings as Settings | undefined;
+  } else {
+    throw new Error("Invalid import file");
   }
-  if (data && typeof data === "object" && Array.isArray(data.subscriptions)) {
-    return {
-      subscriptions: data.subscriptions as Subscription[],
-      settings: data.settings as Settings | undefined,
-    };
-  }
-  throw new Error("Invalid import file");
+
+  const { valid, errors } = validateSubscriptions(raw);
+  return { subscriptions: valid, settings, errors };
 };
+
+export const readFileAsText = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error("Read failed"));
+    reader.readAsText(file);
+  });

@@ -5,7 +5,9 @@ import {
   Clock,
   Copy,
   Info,
+  TimerReset,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
 import type { Alert } from "@/types";
 import { useApp } from "@/context/AppContext";
@@ -18,6 +20,8 @@ const ICONS: Record<Alert["type"], typeof Clock> = {
   forgotten: Info,
   price_increase: TrendingUp,
   duplicate: Copy,
+  trial_ending: TimerReset,
+  over_budget: Wallet,
 };
 
 const SEVERITY_STYLES: Record<Alert["severity"], string> = {

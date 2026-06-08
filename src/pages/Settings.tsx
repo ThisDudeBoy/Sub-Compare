@@ -1,12 +1,14 @@
 import { useRef } from "react";
-import { Download, Trash2, Upload } from "lucide-react";
+import { Download, Sparkles, Trash2, Upload } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Input";
 import { Input } from "@/components/ui/Input";
 import { CURRENCIES } from "@/utils/currency";
-import { downloadJson, parseImport } from "@/services/importExport";
+import { downloadJson, parseImport, readFileAsText } from "@/services/importExport";
+import { useToast } from "@/components/ui/Toast";
+import { buildDemoData } from "@/data/demo";
 import type { Currency, DateFormat, Language, ThemePreference } from "@/types";
 
 export function SettingsPage() {
@@ -19,22 +21,23 @@ export function SettingsPage() {
     t,
   } = useApp();
   const fileRef = useRef<HTMLInputElement>(null);
+  const toast = useToast();
 
-  const handleImport = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const text = String(reader.result);
-        const { subscriptions: subs, settings: imported } = parseImport(text);
-        setSubscriptions(subs);
-        if (imported) {
-          setSettings((s) => ({ ...s, ...imported }));
-        }
-      } catch (e) {
-        window.alert(`Import failed: ${(e as Error).message}`);
+  const handleImport = async (file: File) => {
+    try {
+      const text = await readFileAsText(file);
+      const { subscriptions: subs, settings: imported, errors } = parseImport(text);
+      setSubscriptions(subs);
+      if (imported) {
+        setSettings((s) => ({ ...s, ...imported }));
       }
-    };
-    reader.readAsText(file);
+      toast.success(t("toast.importSuccess", { count: subs.length }));
+      if (errors.length > 0) {
+        toast.warn(t("toast.importErrors", { count: errors.length }));
+      }
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   return (
@@ -130,8 +133,41 @@ export function SettingsPage() {
               }))
             }
           />
+          <Input
+            id="set-budget"
+            type="number"
+            min="0"
+            step="1"
+            label={t("settings.monthlyBudget")}
+            value={settings.monthlyBudget ?? 0}
+            onChange={(e) =>
+              setSettings((s) => ({
+                ...s,
+                monthlyBudget: Math.max(0, Number.parseFloat(e.target.value) || 0),
+              }))
+            }
+          />
         </Card>
       </div>
+
+      <Card padding="md" className="space-y-2">
+        <h3 className="text-sm font-semibold">{t("settings.demoData")}</h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {t("settings.demoDataHint")}
+        </p>
+        <div>
+          <Button
+            variant="secondary"
+            leftIcon={<Sparkles className="h-4 w-4" />}
+            onClick={() => {
+              setSubscriptions(buildDemoData());
+              toast.success(t("toast.demoLoaded"));
+            }}
+          >
+            {t("settings.demoData")}
+          </Button>
+        </div>
+      </Card>
 
       <Card padding="md" className="space-y-3">
         <h3 className="text-sm font-semibold">{t("common.import")} / {t("common.export")}</h3>
@@ -160,7 +196,7 @@ export function SettingsPage() {
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) handleImport(f);
+              if (f) void handleImport(f);
               e.target.value = "";
             }}
           />
@@ -181,6 +217,7 @@ export function SettingsPage() {
             onClick={() => {
               if (window.confirm(t("settings.confirmReset"))) {
                 resetAll();
+                toast.success(t("toast.resetDone"));
               }
             }}
           >

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Cell,
   Legend,
@@ -15,7 +16,7 @@ interface CategoryPieChartProps {
   locale: string;
 }
 
-export function CategoryPieChart({ data, currency, locale }: CategoryPieChartProps) {
+function CategoryPieChartBase({ data, currency, locale }: CategoryPieChartProps) {
   if (data.length === 0) {
     return (
       <div className="flex items-center justify-center h-[280px] text-sm text-slate-400">
@@ -62,3 +63,5 @@ const tooltipStyle = {
   color: "white",
   padding: "8px 10px",
 };
+
+export const CategoryPieChart = memo(CategoryPieChartBase);

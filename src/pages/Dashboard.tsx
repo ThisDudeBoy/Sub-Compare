@@ -79,6 +79,10 @@ export function DashboardPage() {
         />
       </div>
 
+      {settings.monthlyBudget && settings.monthlyBudget > 0 ? (
+        <BudgetCard monthly={monthly} budget={settings.monthlyBudget} currency={cur} locale={locale} />
+      ) : null}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2">
           <HealthScore />
@@ -99,5 +103,54 @@ export function DashboardPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+function BudgetCard({
+  monthly,
+  budget,
+  currency,
+  locale,
+}: {
+  monthly: number;
+  budget: number;
+  currency: import("@/types").Currency;
+  locale: string;
+}) {
+  const { t } = useApp();
+  const pct = Math.min(100, Math.round((monthly / budget) * 100));
+  const over = monthly > budget;
+  return (
+    <Card padding="md">
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <h3 className="text-sm font-semibold">{t("dashboard.budget")}</h3>
+        <span
+          className={`text-xs font-medium ${
+            over
+              ? "text-red-600 dark:text-red-300"
+              : "text-slate-500 dark:text-slate-400"
+          }`}
+        >
+          {over
+            ? t("dashboard.budgetOver", {
+                amount: formatCurrency(monthly - budget, currency, locale),
+              })
+            : t("dashboard.budgetUsed", {
+                used: formatCurrency(monthly, currency, locale),
+                total: formatCurrency(budget, currency, locale),
+              })}
+        </span>
+      </div>
+      <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all ${
+            over
+              ? "bg-gradient-to-r from-red-500 to-rose-500"
+              : "bg-gradient-to-r from-brand-500 to-violet-500"
+          }`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </Card>
   );
 }

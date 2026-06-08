@@ -1,13 +1,15 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   BarChart3,
   Bell,
+  Command,
   GitCompareArrows,
   LayoutDashboard,
   ListChecks,
   Menu,
   Moon,
+  Search,
   Settings as SettingsIcon,
   Sun,
   Wallet,
@@ -15,10 +17,31 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { cn } from "@/utils/format";
+import { CommandPalette } from "@/components/ui/CommandPalette";
+import { useToast } from "@/components/ui/Toast";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import {
+  downloadJson,
+  parseImport,
+  readFileAsText,
+} from "@/services/importExport";
 
 export function AppLayout() {
-  const { t, setSettings, resolvedTheme } = useApp();
+  const {
+    t,
+    settings,
+    setSettings,
+    subscriptions,
+    setSubscriptions,
+    resolvedTheme,
+  } = useApp();
+  const toast = useToast();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const dragDepthRef = useRef(0);
 
   const items = [
     { to: "/", end: true, label: t("nav.dashboard"), icon: LayoutDashboard },
@@ -37,9 +60,105 @@ export function AppLayout() {
     }));
   };
 
+  const handleImportFile = useCallback(
+    async (file: File) => {
+      try {
+        const text = await readFileAsText(file);
+        const { subscriptions: subs, settings: imported, errors } = parseImport(text);
+        setSubscriptions(subs);
+        if (imported) {
+          setSettings((s) => ({ ...s, ...imported }));
+        }
+        toast.success(t("toast.importSuccess", { count: subs.length }));
+        if (errors.length > 0) {
+          toast.warn(t("toast.importErrors", { count: errors.length }));
+        }
+      } catch (e) {
+        toast.error((e as Error).message);
+      }
+    },
+    [setSubscriptions, setSettings, t, toast]
+  );
+
+  const handleExport = useCallback(() => {
+    downloadJson(subscriptions, settings);
+    toast.success(t("toast.exportSuccess"));
+  }, [subscriptions, settings, t, toast]);
+
+  const triggerAddSubscription = useCallback(() => {
+    navigate("/subscriptions?new=1");
+  }, [navigate]);
+
+  const triggerOpenCatalog = useCallback(() => {
+    navigate("/subscriptions?catalog=1");
+  }, [navigate]);
+
+  const triggerImport = useCallback(() => {
+    fileRef.current?.click();
+  }, []);
+
+  useKeyboardShortcuts([
+    {
+      key: "k",
+      meta: true,
+      global: true,
+      handler: (e) => {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+      },
+    },
+    {
+      key: "/",
+      handler: (e) => {
+        e.preventDefault();
+        setPaletteOpen(true);
+      },
+    },
+    {
+      key: "n",
+      handler: (e) => {
+        e.preventDefault();
+        triggerAddSubscription();
+      },
+    },
+  ]);
+
+  useEffect(() => {
+    const onDragEnter = (e: DragEvent) => {
+      if (!e.dataTransfer?.types.includes("Files")) return;
+      dragDepthRef.current += 1;
+      setDragging(true);
+    };
+    const onDragLeave = () => {
+      dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+      if (dragDepthRef.current === 0) setDragging(false);
+    };
+    const onDragOver = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes("Files")) e.preventDefault();
+    };
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault();
+      dragDepthRef.current = 0;
+      setDragging(false);
+      const file = e.dataTransfer?.files?.[0];
+      if (file && file.name.endsWith(".json")) {
+        void handleImportFile(file);
+      }
+    };
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [handleImportFile]);
+
   return (
     <div className="min-h-screen lg:flex">
-      {/* Sidebar - desktop */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:border-r lg:border-slate-200/70 lg:dark:border-white/5 lg:bg-white/60 lg:dark:bg-surface-dark-muted/60 lg:backdrop-blur">
         <SidebarBrand />
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-thin">
@@ -57,10 +176,23 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
+        <div className="px-3 pb-2">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="w-full flex items-center justify-between rounded-xl border border-slate-200/70 dark:border-white/10 bg-white/60 dark:bg-white/5 px-3 py-2 text-xs text-slate-500 dark:text-slate-400 hover:border-brand-300 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <Search className="h-3.5 w-3.5" /> {t("common.search")}
+            </span>
+            <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10">
+              Ctrl+K
+            </kbd>
+          </button>
+        </div>
         <SidebarFooter />
       </aside>
 
-      {/* Top bar - mobile */}
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-white/5 bg-white/80 dark:bg-surface-dark/80 backdrop-blur px-4 py-3">
         <button
           type="button"
@@ -70,7 +202,13 @@ export function AppLayout() {
         >
           <Menu className="h-5 w-5" />
         </button>
-        <span className="font-semibold">{t("app.name")}</span>
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          className="flex-1 max-w-[260px] flex items-center gap-2 rounded-lg border border-slate-200 dark:border-white/10 px-3 py-1.5 text-xs text-slate-500"
+        >
+          <Search className="h-3.5 w-3.5" /> {t("common.search")}
+        </button>
         <button
           type="button"
           onClick={toggleTheme}
@@ -85,7 +223,6 @@ export function AppLayout() {
         </button>
       </header>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40">
           <div
@@ -129,6 +266,15 @@ export function AppLayout() {
         <div className="hidden lg:flex items-center justify-end gap-2 px-8 pt-6">
           <button
             type="button"
+            onClick={() => setPaletteOpen(true)}
+            className="rounded-xl border border-slate-200/70 dark:border-white/10 bg-white dark:bg-white/5 p-2 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors"
+            aria-label="Command palette"
+            title="Command palette (Ctrl+K)"
+          >
+            <Command className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
             onClick={toggleTheme}
             className="rounded-xl border border-slate-200/70 dark:border-white/10 bg-white dark:bg-white/5 p-2 hover:bg-slate-50 dark:hover:bg-white/10 transition-colors"
             aria-label="Toggle theme"
@@ -145,6 +291,38 @@ export function AppLayout() {
           <Outlet />
         </div>
       </main>
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onAddSubscription={triggerAddSubscription}
+        onOpenCatalog={triggerOpenCatalog}
+        onExport={handleExport}
+        onImport={triggerImport}
+      />
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/json"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void handleImportFile(f);
+          e.target.value = "";
+        }}
+      />
+
+      {dragging && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-8 pointer-events-none">
+          <div className="w-full h-full max-w-3xl max-h-[60vh] rounded-3xl border-2 border-dashed border-brand-400 bg-brand-50/80 dark:bg-brand-500/20 backdrop-blur flex flex-col items-center justify-center text-brand-700 dark:text-brand-200">
+            <p className="text-lg font-semibold">Drop your JSON file</p>
+            <p className="mt-1 text-sm opacity-80">
+              We&apos;ll import its subscriptions automatically.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -259,3 +259,17 @@ export const potentialSavings = (
   }
   return round2(saving);
 };
+
+/**
+ * Total amount already spent on a subscription since its start date.
+ */
+export const lifetimeCost = (
+  s: Subscription,
+  target: Currency
+): number => {
+  const start = new Date(s.startDate).getTime();
+  const now = Date.now();
+  if (!Number.isFinite(start) || now <= start) return 0;
+  const months = (now - start) / (1000 * 60 * 60 * 24 * 30.4375);
+  return round2(monthlyIn(s, target) * months);
+};

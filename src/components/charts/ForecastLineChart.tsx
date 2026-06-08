@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Area,
   AreaChart,
@@ -19,7 +20,7 @@ interface ForecastLineChartProps {
   showCumulative?: boolean;
 }
 
-export function ForecastLineChart({
+export function ForecastLineChartBase({
   data,
   currency,
   locale,
@@ -65,3 +66,5 @@ const tooltipStyle = {
   color: "white",
   padding: "8px 10px",
 };
+
+export const ForecastLineChart = memo(ForecastLineChartBase);

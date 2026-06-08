@@ -42,6 +42,14 @@ export interface Subscription {
   priceHistory?: PricePoint[];
   notes?: string;
   active?: boolean;
+  /** Pinned to top of dashboards. */
+  pinned?: boolean;
+  /** Free-form tags. */
+  tags?: string[];
+  /** Currently in a free-trial period. */
+  trial?: boolean;
+  /** ISO date when the trial ends. */
+  trialEndDate?: string;
 }
 
 export interface PricePoint {
@@ -74,13 +82,19 @@ export interface Settings {
   renewalAlertDays: number;
   /** Threshold (months) before flagging a subscription as forgotten. */
   forgottenThresholdMonths: number;
+  /** Soft monthly budget; over it shows a warning. */
+  monthlyBudget?: number;
+  /** True once the onboarding flow has been dismissed. */
+  onboardingCompleted?: boolean;
 }
 
 export type AlertType =
   | "renewal_soon"
   | "forgotten"
   | "price_increase"
-  | "duplicate";
+  | "duplicate"
+  | "trial_ending"
+  | "over_budget";
 
 export interface Alert {
   id: string;

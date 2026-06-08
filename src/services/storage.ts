@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS: Settings = {
   dateFormat: "dd/MM/yyyy",
   renewalAlertDays: 7,
   forgottenThresholdMonths: 3,
+  monthlyBudget: 0,
+  onboardingCompleted: false,
 };
 
 export const storage = {

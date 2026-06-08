@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { Currency } from "@/types";
 import { formatCurrency } from "@/utils/currency";
 
@@ -7,7 +8,7 @@ interface TopExpensesChartProps {
   locale: string;
 }
 
-export function TopExpensesChart({ data, currency, locale }: TopExpensesChartProps) {
+export function TopExpensesChartBase({ data, currency, locale }: TopExpensesChartProps) {
   if (data.length === 0) {
     return (
       <p className="text-sm text-slate-400 text-center py-10">—</p>
@@ -40,3 +41,6 @@ export function TopExpensesChart({ data, currency, locale }: TopExpensesChartPro
     </ul>
   );
 }
+
+
+export const TopExpensesChart = memo(TopExpensesChartBase);

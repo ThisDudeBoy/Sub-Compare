@@ -135,6 +135,63 @@ export function SubscriptionForm({ initial, onSubmit, onCancel }: SubscriptionFo
         placeholder="https://… or <svg …/>"
       />
 
+      <Input
+        label={`${t("subs.fields.tags")} (${t("common.optional")})`}
+        id="sub-tags"
+        value={(form.tags ?? []).join(", ")}
+        onChange={(e) =>
+          update(
+            "tags",
+            e.target.value
+              .split(",")
+              .map((x) => x.trim())
+              .filter(Boolean)
+          )
+        }
+        placeholder="work, family, perso"
+      />
+
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex items-start gap-2 rounded-xl border border-slate-200 dark:border-white/10 p-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={!!form.pinned}
+            onChange={(e) => update("pinned", e.target.checked)}
+            className="mt-0.5 accent-brand-600"
+          />
+          <div>
+            <p className="text-sm font-medium">{t("subs.fields.pinned")}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Top of dashboard
+            </p>
+          </div>
+        </label>
+        <label className="flex items-start gap-2 rounded-xl border border-slate-200 dark:border-white/10 p-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={!!form.trial}
+            onChange={(e) => update("trial", e.target.checked)}
+            className="mt-0.5 accent-brand-600"
+          />
+          <div>
+            <p className="text-sm font-medium">{t("subs.fields.trial")}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Triggers a trial alert
+            </p>
+          </div>
+        </label>
+      </div>
+
+      {form.trial && (
+        <Input
+          label={t("subs.fields.trialEndDate")}
+          id="sub-trial-end"
+          type="date"
+          value={form.trialEndDate ?? form.renewalDate}
+          onChange={(e) => update("trialEndDate", e.target.value)}
+        />
+      )}
+
       <Textarea
         label={`${t("subs.fields.description")} (${t("common.optional")})`}
         id="sub-desc"

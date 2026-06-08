@@ -12,13 +12,27 @@ A modern web app to **track, compare and optimize** all your digital subscriptio
 - Side-by-side comparator (catalog or your own subscriptions).
 - Savings simulator with real-time monthly / yearly impact.
 - Advanced analytics: category pie chart, monthly distribution, 12-month forecast, top expenses, duplicate detection, cheaper-alternative suggestions.
-- Alerts: upcoming renewals, forgotten subscriptions, price increases, redundant services.
+- Alerts: upcoming renewals, forgotten subscriptions, price increases, redundant services, trial-period ending, monthly-budget overrun.
 - Instant search and multi-criteria filters.
 - JSON import / export and full local persistence (LocalStorage).
 - Light / Dark / System theme, responsive mobile + desktop UI.
 - French + English ready (`fr` / `en`).
 - SEO ready: meta tags, Open Graph, sitemap, robots.txt.
 - Code-split, lazy-loaded routes for fast first paint and a Lighthouse-friendly bundle.
+
+## Productivity features
+
+- **Installable PWA** — works offline thanks to a generated service worker (`vite-plugin-pwa`).
+- **Command palette** (`Ctrl/Cmd + K` or `/`) to jump to any page or run common actions.
+- **Keyboard shortcut `N`** to add a new subscription.
+- **Drag & drop a JSON file** anywhere on the window to import subscriptions instantly.
+- **Toast notifications** for every import / export / save / delete action.
+- **Pin** key subscriptions to keep them at the top of the list.
+- **Tags** and **trial period** tracking with dedicated alerts.
+- **Monthly budget** with visual progress bar on the dashboard.
+- **Table + cards** views, sorting and detail page for each subscription.
+- **Onboarding modal** with a one-click demo dataset to discover the app.
+- **Runtime validation** on import so a malformed file can never corrupt your data.
 
 ## Tech stack
 

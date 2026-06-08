@@ -1,6 +1,6 @@
 import type { Alert, Settings, Subscription } from "@/types";
 import { daysBetween, today } from "@/utils/dates";
-import { detectDuplicates } from "./analytics";
+import { detectDuplicates, totalMonthly } from "./analytics";
 
 export const buildAlerts = (
   subs: Subscription[],
@@ -24,6 +24,22 @@ export const buildAlerts = (
           message: t("alert.renewal_soon", { name: s.name, days }),
           severity: days <= 2 ? "critical" : "warning",
           date: s.renewalDate,
+          meta: { days },
+        });
+      }
+    }
+
+    if (s.trial && s.trialEndDate) {
+      const days = daysBetween(now, s.trialEndDate);
+      if (days >= 0 && days <= 5) {
+        alerts.push({
+          id: `trial_${s.id}`,
+          type: "trial_ending",
+          subscriptionId: s.id,
+          subscriptionName: s.name,
+          message: t("alert.trial_ending", { name: s.name, days }),
+          severity: days <= 1 ? "critical" : "warning",
+          date: s.trialEndDate,
           meta: { days },
         });
       }
@@ -76,6 +92,21 @@ export const buildAlerts = (
       message: t("alert.duplicate", { names, category: group[0].category }),
       severity: "warning",
     });
+  }
+
+  if (settings.monthlyBudget && settings.monthlyBudget > 0) {
+    const monthly = totalMonthly(subs, settings.defaultCurrency);
+    if (monthly > settings.monthlyBudget) {
+      const over = Math.round(monthly - settings.monthlyBudget);
+      alerts.push({
+        id: "over_budget",
+        type: "over_budget",
+        subscriptionId: "",
+        subscriptionName: "",
+        message: t("alert.over_budget", { amount: over }),
+        severity: "warning",
+      });
+    }
   }
 
   // Highest severity first.
