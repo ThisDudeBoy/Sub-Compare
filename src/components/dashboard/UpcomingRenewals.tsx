@@ -50,7 +50,7 @@ export function UpcomingRenewals() {
                   </p>
                 </div>
                 <Badge color={cat?.color}>
-                  {days === 0 ? "today" : `${days}d`}
+                  {days === 0 ? t("common.today") : t("common.daysShort", { days })}
                 </Badge>
               </li>
             );

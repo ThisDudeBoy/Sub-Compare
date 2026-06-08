@@ -25,6 +25,9 @@ export const fr = {
   "common.export": "Exporter",
   "common.reset": "Réinitialiser",
   "common.optional": "facultatif",
+  "common.actions": "Actions",
+  "common.today": "Aujourd'hui",
+  "common.daysShort": "{days} j",
 
   "category.streaming": "Streaming",
   "category.music": "Musique",
@@ -111,10 +114,12 @@ export const fr = {
   "alerts.empty": "Aucune alerte. Tout est sous contrôle.",
 
   "alert.renewal_soon": "{name} se renouvelle dans {days} jour(s).",
+  "alert.renewal_today": "{name} se renouvelle aujourd'hui.",
   "alert.forgotten": "{name} pourrait être un abonnement oublié.",
   "alert.price_increase": "{name} a augmenté de {percent}%.",
   "alert.duplicate": "Doublon détecté : {names}.",
   "alert.trial_ending": "L'essai de {name} se termine dans {days} jour(s).",
+  "alert.trial_ending_today": "L'essai de {name} se termine aujourd'hui.",
   "alert.over_budget": "Vous dépassez votre budget mensuel de {amount} €.",
 
   "settings.title": "Paramètres",
@@ -160,6 +165,8 @@ export const fr = {
   "subs.fields.trialEndDate": "Fin de l'essai",
   "subs.view.cards": "Cartes",
   "subs.view.table": "Tableau",
+  "subs.sort.label": "Trier par",
+  "subs.sort.pinned": "Épinglés",
   "subs.sort.name": "Nom",
   "subs.sort.price": "Prix",
   "subs.sort.renewal": "Renouvellement",

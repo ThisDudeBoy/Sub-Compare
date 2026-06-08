@@ -21,7 +21,10 @@ export const buildAlerts = (
           type: "renewal_soon",
           subscriptionId: s.id,
           subscriptionName: s.name,
-          message: t("alert.renewal_soon", { name: s.name, days }),
+          message:
+            days === 0
+              ? t("alert.renewal_today", { name: s.name })
+              : t("alert.renewal_soon", { name: s.name, days }),
           severity: days <= 2 ? "critical" : "warning",
           date: s.renewalDate,
           meta: { days },
@@ -37,7 +40,10 @@ export const buildAlerts = (
           type: "trial_ending",
           subscriptionId: s.id,
           subscriptionName: s.name,
-          message: t("alert.trial_ending", { name: s.name, days }),
+          message:
+            days === 0
+              ? t("alert.trial_ending_today", { name: s.name })
+              : t("alert.trial_ending", { name: s.name, days }),
           severity: days <= 1 ? "critical" : "warning",
           date: s.trialEndDate,
           meta: { days },

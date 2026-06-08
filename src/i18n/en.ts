@@ -27,6 +27,9 @@ export const en: Record<TranslationKey, string> = {
   "common.export": "Export",
   "common.reset": "Reset",
   "common.optional": "optional",
+  "common.actions": "Actions",
+  "common.today": "Today",
+  "common.daysShort": "{days}d",
 
   "category.streaming": "Streaming",
   "category.music": "Music",
@@ -113,10 +116,12 @@ export const en: Record<TranslationKey, string> = {
   "alerts.empty": "No alerts. All under control.",
 
   "alert.renewal_soon": "{name} renews in {days} day(s).",
+  "alert.renewal_today": "{name} renews today.",
   "alert.forgotten": "{name} might be a forgotten subscription.",
   "alert.price_increase": "{name} increased by {percent}%.",
   "alert.duplicate": "Duplicate detected: {names}.",
   "alert.trial_ending": "{name}'s trial ends in {days} day(s).",
+  "alert.trial_ending_today": "{name}'s trial ends today.",
   "alert.over_budget": "You are {amount} € over your monthly budget.",
 
   "settings.title": "Settings",
@@ -162,6 +167,8 @@ export const en: Record<TranslationKey, string> = {
   "subs.fields.trialEndDate": "Trial ends",
   "subs.view.cards": "Cards",
   "subs.view.table": "Table",
+  "subs.sort.label": "Sort by",
+  "subs.sort.pinned": "Pinned",
   "subs.sort.name": "Name",
   "subs.sort.price": "Price",
   "subs.sort.renewal": "Renewal",
